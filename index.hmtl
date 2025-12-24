@@ -1,0 +1,170 @@
+<!html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Night Shift: Circuit Breach (Mobile)</title>
+
+<!-- Mobile optimization -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: black;
+  color: #0f0;
+  font-family: monospace;
+  text-align: center;
+  touch-action: manipulation;
+}
+
+#game {
+  padding: 15px;
+}
+
+h1 {
+  font-size: 1.6em;
+}
+
+.stat {
+  font-size: 1.2em;
+  margin: 10px 0;
+}
+
+#status {
+  min-height: 40px;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+button {
+  width: 48%;
+  height: 80px;
+  font-size: 1.2em;
+  background: black;
+  color: #0f0;
+  border: 2px solid #0f0;
+  border-radius: 10px;
+}
+
+button:active {
+  background: #0f0;
+  color: black;
+}
+
+#desktopWarning {
+  display: none;
+  color: red;
+  padding: 20px;
+}
+</style>
+</head>
+<body>
+
+<div id="desktopWarning">
+  ⚠️ This game is designed for MOBILE ONLY.<br>
+  Please open it on a phone.
+</div>
+
+<div id="game">
+  <h1>Night Shift: Circuit Breach</h1>
+
+  <div class="stat" id="time">Time: 12 AM</div>
+  <div class="stat" id="power">Power: 100%</div>
+  <div class="stat" id="status">Everything seems quiet…</div>
+
+  <div class="controls">
+    <button onclick="toggleLeft()">LEFT DOOR</button>
+    <button onclick="toggleRight()">RIGHT DOOR</button>
+  </div>
+</div>
+
+<script>
+// MOBILE CHECK
+if (window.innerWidth > 768) {
+  document.getElementById("game").style.display = "none";
+  document.getElementById("desktopWarning").style.display = "block";
+}
+
+// GAME STATE
+let hour = 12;
+let power = 100;
+let leftDoor = false;
+let rightDoor = false;
+let leftThreat = false;
+let rightThreat = false;
+let gameOver = false;
+
+function updateUI() {
+  document.getElementById("time").innerText = "Time: " + hour + " AM";
+  document.getElementById("power").innerText = "Power: " + power + "%";
+
+  let status = "Quiet…";
+  if (leftThreat) status = "⚠️ Movement on LEFT";
+  if (rightThreat) status = "⚠️ Movement on RIGHT";
+  document.getElementById("status").innerText = status;
+}
+
+function toggleLeft() {
+  leftDoor = !leftDoor;
+}
+
+function toggleRight() {
+  rightDoor = !rightDoor;
+}
+
+function gameTick() {
+  if (gameOver) return;
+
+  // Power drain
+  let drain = 1 + (leftDoor ? 1 : 0) + (rightDoor ? 1 : 0);
+  power -= drain;
+
+  // Threat chance increases over time
+  let danger = hour * 0.08;
+  leftThreat = Math.random() < danger;
+  rightThreat = Math.random() < danger;
+
+  // Attacks
+  if (leftThreat && !leftDoor) {
+    endGame("💀 Caught from the LEFT!");
+    return;
+  }
+  if (rightThreat && !rightDoor) {
+    endGame("💀 Caught from the RIGHT!");
+    return;
+  }
+
+  // Time progression
+  if (Math.random() < 0.35) hour++;
+  if (hour >= 6) {
+    endGame("🎉 6 AM — YOU SURVIVED!");
+    return;
+  }
+
+  if (power <= 0) {
+    endGame("🔌 Power lost…");
+    return;
+  }
+
+  updateUI();
+}
+
+function endGame(msg) {
+  gameOver = true;
+  document.getElementById("status").innerText = msg;
+}
+
+updateUI();
+setInterval(gameTick, 2000);
+</script>
+
+</body>
+</html>
